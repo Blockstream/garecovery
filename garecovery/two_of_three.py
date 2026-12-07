@@ -214,7 +214,7 @@ class TwoOfThree(object):
             self.wallets.append(backup_wallet)
         else:
             assert self.custom_xprv
-            logging.info('Using custom xprv = {}'.format(self.custom_xprv))
+            logging.info('Using custom xprv')
 
         inferred_network = self.infer_network()
         if inferred_network != clargs.args.network:
