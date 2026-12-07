@@ -110,7 +110,8 @@ class Connection:
             if override is not None:
                 # empty string is a valid rpcwallet value
                 config[key] = override
-        logging.debug('config: {}'.format(config))
+        logged_config = {k: v for k, v in config.items() if k != 'rpcpassword'}
+        logging.debug(f'config: {logged_config}')
 
         # Default ports
         if config.get('rpcport', None) is None:

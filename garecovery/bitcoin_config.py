@@ -44,7 +44,7 @@ class Config:
     def get_val(self, section, key):
         if self.config.has_option(section, key):
             val = self.config.get(section, key)
-            logging.debug('Read {} from config: {}'.format(key, val))
+            logging.debug(f'Read {key} from config')
             return val
         else:
             return None
