@@ -15,7 +15,7 @@ destination_address = 'mynHfTyTWyGGB76NBFbfUrTnn8YWQkTJVs'
 
 def test_mnemonic_prompt():
     """Check if --mnemonic-file not passed mnemonic is via prompt"""
-    with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+    with mock.patch('garecovery.recoverycli.getpass') as user_input_:
         mnemonic = open(datafile('mnemonic_1.txt')).read()
         mnemonic = ' '.join(mnemonic.split())
         user_input_.return_value = mnemonic
@@ -35,7 +35,7 @@ def test_mnemonic_prompt():
 
 def test_hex_seed_prompt():
     """Test passing hex seed via prompt"""
-    with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+    with mock.patch('garecovery.recoverycli.getpass') as user_input_:
         mnemonic = open(datafile('hex_seed_1.txt')).read()
         mnemonic = ' '.join(mnemonic.split())
         user_input_.return_value = mnemonic
@@ -60,7 +60,7 @@ def test_prompt_for_mnemonic(mock_bitcoincore):
     estimate = {'blocks': 3, 'feerate': 1, }
     mock_bitcoincore.return_value.estimatesmartfee.return_value = estimate
 
-    with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+    with mock.patch('garecovery.recoverycli.getpass') as user_input_:
 
         mnemonic = open(datafile('mnemonic_6.txt')).read().strip()
         mnemonic = ' '.join(mnemonic.split())
@@ -93,7 +93,7 @@ def test_prompt_for_recovery_mnemonic(mock_bitcoincore):
     estimate = {'blocks': 3, 'feerate': 1, }
     mock_bitcoincore.return_value.estimatesmartfee.return_value = estimate
 
-    with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+    with mock.patch('garecovery.recoverycli.getpass') as user_input_:
 
         recovery_mnemonic = open(datafile('mnemonic_7.txt')).read()
         recovery_mnemonic = ' '.join(recovery_mnemonic.split())
@@ -122,7 +122,7 @@ def test_prompt_for_both_mnemonics(mock_bitcoincore):
     estimate = {'blocks': 3, 'feerate': 1, }
     mock_bitcoincore.return_value.estimatesmartfee.return_value = estimate
 
-    with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+    with mock.patch('garecovery.recoverycli.getpass') as user_input_:
 
         mnemonic = open(datafile('mnemonic_6.txt')).read()
         mnemonic = ' '.join(mnemonic.split())

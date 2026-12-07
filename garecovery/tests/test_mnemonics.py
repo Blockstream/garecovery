@@ -9,7 +9,7 @@ from .util import AuthServiceProxy, datafile, get_output, get_output_ex, read_da
 def test_encrypted_mnemonic():
     """Test decryption of mnemonic"""
     for pwd, ok in [('bad', False), ('psw', True)]:
-        with mock.patch('garecovery.recoverycli.user_input') as user_input_:
+        with mock.patch('garecovery.recoverycli.getpass') as user_input_:
             user_input_.return_value = pwd
             output, ofiles = get_output_ex([
                 '--mnemonic-file={}'.format(datafile('mnemonic_1_encrypted.txt')),

@@ -1,6 +1,7 @@
 import logging
 import os
 import sys
+from getpass import getpass
 
 import wallycore as wally
 
@@ -17,24 +18,17 @@ from .two_of_three import TwoOfThree
 from .liquid_recovery import LiquidRecovery
 
 
-# Python 2/3 compatibility
-try:
-    user_input = raw_input
-except NameError:
-    user_input = input
-
-
 def get_mnemonic(args, attr='mnemonic_file', prompt='mnemonic/hex seed: '):
     """Get a mnemonic/hex_seed either from file or from the console"""
     filename = getattr(args, attr)
     if not filename:
-        mnemonic = user_input(prompt)
+        mnemonic = getpass(prompt)
     else:
         mnemonic = open(filename).read()
 
     if len(mnemonic.split()) == 27:
         # encrypted mnemonic
-        password = user_input('mnemonic password: ')
+        password = getpass('mnemonic password: ')
         return _decrypt_mnemonic(mnemonic, password)
 
     mnemonic = ' '.join(mnemonic.split())
@@ -54,7 +48,7 @@ def get_passphrase(args, file_attr='passphrase_file', prompt_attr='prompt_passph
 
     if prompt_for_passphrase:
         assert not passphrase
-        passphrase = user_input(prompt)
+        passphrase = getpass(prompt)
 
     return passphrase
 
