@@ -133,7 +133,7 @@ class ContextualStringIO(io.StringIO):
 def get_output_ex(args, expect_error=False, is_liquid=False):
     ofiles = {}
 
-    def recovery_open_(filename, mode=None):
+    def recovery_open_(filename, mode=None, opener=None):
         if 'test_data' in filename and mode is None:
             return open(filename)
         else:

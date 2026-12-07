@@ -106,7 +106,9 @@ def main(argv=None, is_liquid=False):
                 'existing file or pass -o to specify a different output file'
                 .format(output_filename))
 
-        with open(output_filename, "w") as ofile:
+        # Readable only by the user, as it can contain private keys
+        with open(output_filename, "w",
+                  opener=lambda path, flags: os.open(path, flags | os.O_EXCL, 0o600)) as ofile:
 
             mnemonic_or_hex_seed = get_mnemonic(clargs.args)
             passphrase = get_passphrase(clargs.args)
