@@ -49,11 +49,22 @@ class LiquidRecovery(object):
                 'rangeproof': b2h(wally.tx_get_output_rangeproof(tx, u['vout'])),
             })
 
-        # unblind and match keys with utxos
-        utxos = [SpendableElementsUTXO(u, o, self.seed)
-                 for u in result['unspents']
-                 for o in outputs
-                 if h2b(u['scriptPubKey']) == o.script_pubkey]
+        # unblind and match keys with utxos, skipping any that can't be unblinded or have no value
+        utxos = []
+        for u in result['unspents']:
+            for o in outputs:
+                if h2b(u['scriptPubKey']) != o.script_pubkey:
+                    continue
+                try:
+                    utxo = SpendableElementsUTXO(u, o, self.seed)
+                except (TypeError, ValueError) as e:
+                    logging.warning(f"Skipping utxo ({u['txid']}:{u['vout']}), "
+                                    f"can't unblind it: {e}")
+                    continue
+                if utxo.value == 0:
+                    logging.warning(f"Skipping utxo ({u['txid']}:{u['vout']}) with 0 value")
+                    continue
+                utxos.append(utxo)
 
         logging.info('found {} utxos'.format(len(utxos)))
         return utxos

@@ -65,6 +65,51 @@ def test_csv(mock_bitcoincore):
 
 
 @mock.patch('garecovery.liquid_recovery.bitcoincore.AuthServiceProxy')
+def test_skip_unspendable_utxos(mock_bitcoincore):
+    """Test that utxos which can't be spent don't stop recovery of the others"""
+    mock_bitcoincore.return_value = AuthServiceProxy('liquid_txs', is_liquid=True)
+    mock_bitcoincore.return_value.getnetworkinfo = mock.Mock(return_value={'version': 180101})
+    utxo = {
+        'txid': 'd5a1c060f27c21997179a7eb61a67272450a79aeb6a068c1beabfacfae53fc17',
+        'vout': 0,
+        'scriptPubKey': 'a914d2924bcb2ddd0874fa87268ca53417ad102e811587',
+        'desc': 'addr(XWYe1FwJci5gXvjzK6qBoYi1SfPwporjMz)#25yupueg',
+        'amountcommitment':
+            '097afc5314ca6352160ab736af7523a236a0f18bcbfe1e79f3e688368b35469a7e',
+        'assetcommitment': '0a5f0103e2c5b332ff766d489536fb57fad18e6f10cd23198721a85513489602bb',
+        'height': 0,
+    }
+    asset = 'b2e15d0d7a0c94e4e2ce0fe6e8691b9e451377f6e46e8045a86f7c4b5d4f0f23'
+    # invalid value commitment
+    not_ours = dict(utxo, txid='11' * 32, amountcommitment=utxo['assetcommitment'])
+    # explicit asset with a confidential value
+    partial = dict(utxo, txid='22' * 32, asset=asset)
+    del partial['assetcommitment']
+    # explicit 0 value
+    zero = dict(utxo, txid='33' * 32, asset=asset, amount=0)
+    scantxoutset_result = {
+        'success': True,
+        'unspents': [not_ours, partial, zero, utxo],
+    }
+    mock_bitcoincore.return_value.scantxoutset = mock.Mock(return_value=scantxoutset_result)
+    mock_bitcoincore.return_value.getblockhash = mock.Mock(return_value='00'*32)
+    mock_bitcoincore.return_value.getrawtransaction = mock.Mock(
+        return_value=open(datafile('raw_tx_1')).read().strip())
+    mock_bitcoincore.return_value.getblockcount.return_value = 144
+
+    args = [
+        f'--mnemonic-file={datafile("mnemonic_1.txt")}',
+        'csv',
+        '--network=localtest-liquid',
+        f'--key-search-depth={key_depth}',
+        f'--search-subaccounts={sub_depth}',
+    ]
+
+    raw_txs = get_output(args, is_liquid=True).strip().split()
+    assert raw_txs[0] == raw_txs[1] == open(datafile("signed_csv_1")).read().strip()
+
+
+@mock.patch('garecovery.liquid_recovery.bitcoincore.AuthServiceProxy')
 def test_asset_csv(mock_bitcoincore):
     """Test Liquid asset recovery"""
     mock_bitcoincore.return_value = AuthServiceProxy('liquid_txs', is_liquid=True)
