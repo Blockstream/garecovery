@@ -222,7 +222,11 @@ class LiquidRecovery(object):
                 utxo_sets = [utxos, unblinded_utxos]
 
             for us in utxo_sets:
-                transaction, used_utxo = self.create_transaction(us)
+                try:
+                    transaction, used_utxo = self.create_transaction(us)
+                except InsufficientFee:
+                    logging.warning(f'subaccount {subaccount_pointer}: not enough to pay the fee')
+                    continue
                 if transaction:
                     signed_transaction = self.sign_transaction(transaction, used_utxo)
                     transactions.append(signed_transaction)

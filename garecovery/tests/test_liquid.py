@@ -182,3 +182,49 @@ def test_split_unblinded_csv(mock_bitcoincore):
     assert len(summary) == 4
     assert summary[0]['destination address'] == mock_addresses_liquid[1]['unconfidential_address']
     assert summary[2]['destination address'] == mock_addresses_liquid[0]['unconfidential_address']
+
+
+@mock.patch('garecovery.liquid_recovery.bitcoincore.AuthServiceProxy')
+def test_insufficient_fee(mock_bitcoincore):
+    """Test that utxos which can't pay the fee don't stop recovery of the others"""
+    mock_bitcoincore.return_value = AuthServiceProxy('liquid_txs', is_liquid=True)
+    mock_bitcoincore.return_value.getnetworkinfo = mock.Mock(return_value={'version': 180101})
+    scantxoutset_result = {
+        'success': True,
+        'unspents': [{
+            'txid': '8481c44d0bd05aad7d3a4f13ff171a62ca6cedaa35e8672ea74c8373e52f1659',
+            'vout': 0,
+            'scriptPubKey': 'a9143b342bc797467ae910e95fe513334a50773c82b887',
+            'desc': 'addr(XGkHDNKrBbAKzE1xEgnGJPdwtH2u7Ag92C)#25yupueg',
+            'amountcommitment':
+                '09754c21f5e2f1e6f0afac287c9e43f76c5262e2d880d78c42cd98b8eeab64276d',
+            'assetcommitment': '0ad8d4ba795b5c8bb4b9fd49515813afa3328eb392c4a197cd70debf6997fe2f67',
+            'height': 0,
+        }, {
+            # too small to pay the fee
+            'txid': '8481c44d0bd05aad7d3a4f13ff171a62ca6cedaa35e8672ea74c8373e52f1659',
+            'vout': 1,
+            'scriptPubKey': 'a91400d74ffae0ab3b1d61b11e0d621302863183e9a387',
+            'desc': 'addr(XBRgnKBGGbStGTqqYohhup7Z7mhNwLU8SS)#25yupueg',
+            'amount': 0.00000001,
+            'asset': 'b2e15d0d7a0c94e4e2ce0fe6e8691b9e451377f6e46e8045a86f7c4b5d4f0f23',
+            'height': 0,
+        }],
+    }
+    mock_bitcoincore.return_value.scantxoutset = mock.Mock(return_value=scantxoutset_result)
+    mock_bitcoincore.return_value.getblockhash = mock.Mock(return_value='00'*32)
+    mock_bitcoincore.return_value.getrawtransaction = mock.Mock(
+        return_value=open(datafile('raw_tx_3')).read().strip())
+    mock_bitcoincore.return_value.getblockcount.return_value = 144
+
+    args = [
+        f'--mnemonic-file={datafile("mnemonic_3.txt")}',
+        'csv',
+        '--network=localtest-liquid',
+        f'--key-search-depth={key_depth}',
+        f'--search-subaccounts={sub_depth}',
+        '--split-unblinded-inputs',
+    ]
+
+    raw_txs = get_output(args, is_liquid=True).strip().split()
+    assert raw_txs == [open(datafile("signed_csv_3_split_1")).read().strip()] * 2

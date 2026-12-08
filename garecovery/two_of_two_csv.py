@@ -204,7 +204,11 @@ class TwoOfTwoCSV(object):
             if len(utxos) == 0:
                 continue
 
-            transaction, used_utxo = self.create_transaction(utxos)
+            try:
+                transaction, used_utxo = self.create_transaction(utxos)
+            except InsufficientFee:
+                logging.warning(f'subaccount {subaccount_pointer}: not enough to pay the fee')
+                continue
             if transaction:
                 signed_transaction = self.sign_transaction(transaction, used_utxo)
                 transactions.append(signed_transaction)

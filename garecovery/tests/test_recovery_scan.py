@@ -185,3 +185,26 @@ def test_recover_2of2_csv(mock_bitcoincore):
     output = get_output(args)
     summary = parse_summary(output)
     assert len(summary) == 1
+
+
+@mock.patch('garecovery.two_of_three.bitcoincore.AuthServiceProxy')
+def test_recover_2of2_csv_insufficient_fee(mock_bitcoincore):
+    """Test that utxos which can't pay the fee are skipped rather than stopping recovery"""
+    mock_bitcoincore.return_value = AuthServiceProxy('testnet_txs')
+
+    estimate = {'blocks': 3, 'feerate': decimal.Decimal('1'), }
+    mock_bitcoincore.return_value.estimatesmartfee.return_value = estimate
+    mock_bitcoincore.return_value.getnetworkinfo = mock.Mock(return_value={'version': 190100})
+    mock_bitcoincore.return_value.getblockcount.return_value = 144
+
+    args = [
+        f'--mnemonic-file={datafile("mnemonic_1.txt")}',
+        '--rpcuser=abc',
+        '--rpcpassword=abc',
+        '2of2-csv',
+        '--network=testnet',
+        f'--key-search-depth={key_depth}',
+        f'--search-subaccounts={sub_depth}',
+    ]
+
+    assert get_output(args).strip() == ''
