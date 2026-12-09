@@ -141,6 +141,11 @@ class SummaryFormatter(Formatter):
                 return '-'
             return btc(wally.tx_get_total_output_satoshi(tx_wif[0]), units)
 
+        def get_fee(tx_wif, _):
+            if tx_wif[2] is None:
+                return '-'
+            return btc(tx_wif[2], units)
+
         def get_bitcoin_address(tx_wif, idx):
             addr_versions = gaconstants.get_address_versions(clargs.args.network)
             addr_family = gaconstants.get_address_family(clargs.args.network)
@@ -155,6 +160,9 @@ class SummaryFormatter(Formatter):
             ('destination address', get_bitcoin_address),
             ('coin value', get_coin_value)
         ]
+        # Only nlocktime recovery returns private keys and fees
+        if self.has_private_keys:
+            columns.append(('fee', get_fee))
         return [Column(heading, fn) for heading, fn in columns]
 
     def format(self, columns):

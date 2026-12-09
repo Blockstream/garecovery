@@ -88,7 +88,7 @@ def test_mnemonic_nlocktime_mismatch():
     assert 'Invalid nlocktime data' in output
 
 
-def do_test_standard_summary(nlocktimes_filename):
+def do_test_standard_summary(nlocktimes_filename, fee):
     output, ofiles = get_output_ex([
         '--mnemonic-file={}'.format(datafile('mnemonic_1.txt')),
         '2of2',
@@ -126,6 +126,7 @@ def do_test_standard_summary(nlocktimes_filename):
     for format_ in summary, csv:
         assert format_['coin value'] == '0.999969 BTC'
         assert format_['total out'] == '0.999969 BTC'
+        assert format_['fee'] == fee
         assert format_['lock time'] == '1075'
         assert format_['tx id'] == ('acd2c5694a91eeeab07178ab9cd6c4b'
                                     '7c57457e561b43120b6c78dbc4a5bf96a')
@@ -135,13 +136,13 @@ def do_test_standard_summary(nlocktimes_filename):
 @mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
 def test_standard_summary():
     """Standard case - check summary"""
-    do_test_standard_summary('compressed_1.zip')
+    do_test_standard_summary('compressed_1.zip', '3.1e-05 BTC')
 
 
 @mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
 def test_standard_summary_old_nlocktimes():
     """Standard case - check summary"""
-    do_test_standard_summary('compressed_1_old.zip')
+    do_test_standard_summary('compressed_1_old.zip', '-')
 
 
 @mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)

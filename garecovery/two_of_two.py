@@ -139,5 +139,9 @@ class TwoOfTwo:
         for txdata in self.txdata:
             tx = self._get_signed_tx(txdata)
             private_key_wif = self._get_private_key_wif(txdata, tx)
-            txs.append((tx, private_key_wif))
+            # Old nlocktime files have no prevout values
+            fee = None
+            if 'prevout_values' in txdata:
+                fee = int(txdata['prevout_values'][0]) - wally.tx_get_total_output_satoshi(tx)
+            txs.append((tx, private_key_wif, fee))
         return txs
