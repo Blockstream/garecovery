@@ -63,6 +63,15 @@ class TwoOfTwo:
                     txdata['prevout_scripts'].append(redeem_script)
                     txdata['prevout_script_types'].append(gaconstants.P2SH_FORTIFIED_OUT)
 
+    def _get_ga_pubkeys(self, subaccount, pointer, network):
+        """Return all the possible ga public keys for the given network"""
+        xpubs = ga_xpub.xpubs_from_seed(self.seed, subaccount, network)
+        if self.mnemonic:
+            xpubs.extend(ga_xpub.xpubs_from_mnemonic(self.mnemonic, subaccount, network))
+        flags = wally.BIP32_FLAG_KEY_PUBLIC
+        return [wally.bip32_key_get_pub_key(gacommon.derive_hd_key(xpub, [pointer], flags))
+                for xpub in xpubs]
+
     def infer_network(self):
         """Return the network inferred from the GreenAddress xpub found in the redeem script
 
@@ -73,23 +82,9 @@ class TwoOfTwo:
         pointer = self.txdata[0]['prevout_pointers'][0]
         subaccount = self.txdata[0]['prevout_subaccounts'][0]
 
-        def get_pubkey_for_pointer_hex(xpub):
-            """Return hex encoded public key derived from xpub for pointer"""
-            xpub = gacommon.derive_hd_key(xpub, [pointer], wally.BIP32_FLAG_KEY_PUBLIC)
-            return b2h(wally.bip32_key_get_pub_key(xpub))
-
-        def get_pubkeys_hex(fn, keys_material, network):
-            """Return a list of hex-encoded public key given either a seed or a mnemonic"""
-            xpubs = fn(keys_material, subaccount, network)
-            return [get_pubkey_for_pointer_hex(xpub) for xpub in xpubs]
-
         def get_pubkeys_for_network_hex(network):
             """Return all the possible ga public keys (hex encoded) for the given network"""
-            pubkeys_hex = get_pubkeys_hex(ga_xpub.xpubs_from_seed, self.seed, network)
-            if self.mnemonic:
-                pubkeys_hex.extend(
-                    get_pubkeys_hex(ga_xpub.xpubs_from_mnemonic, self.mnemonic, network))
-            return pubkeys_hex
+            return [b2h(pubkey) for pubkey in self._get_ga_pubkeys(subaccount, pointer, network)]
 
         mainnet_xpubs = get_pubkeys_for_network_hex('mainnet')
         testnet_xpubs = get_pubkeys_for_network_hex('testnet')
