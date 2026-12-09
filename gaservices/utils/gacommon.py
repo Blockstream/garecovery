@@ -47,16 +47,24 @@ def private_key_to_wif(key, network):
 
 
 class PassiveSignatory:
-    """Represent a signatory for which the keys are not known, only the signature
+    """Represent a signatory for which only the public key and signature are known
 
     For use where a transaction has been partially signed. Instances of this class represent the
     known signatures
     """
 
-    def __init__(self, signature):
+    def __init__(self, signature, pubkey):
         self.signature = wally.ec_sig_from_der(signature[:-1])
+        self.pubkey = pubkey
 
     def get_signature(self, preimage_hash):
+        """Return the signature, raising GARecoveryError if it isn't valid for preimage_hash"""
+        try:
+            wally.ec_sig_verify(self.pubkey, preimage_hash, wally.EC_FLAG_ECDSA, self.signature)
+        except ValueError:
+            msg = 'The nlocktime file contains an invalid GreenAddress signature, please ' \
+                  'contact support.'
+            raise exceptions.GARecoveryError(msg)
         return self.signature
 
 
@@ -101,10 +109,10 @@ def sign(txdata, signatories):
     return tx
 
 
-def countersign(txdata, private_key):
+def countersign(txdata, private_key, ga_pubkey):
     # The signature and key below are only valid for input 0
     assert wally.tx_get_num_inputs(txutil.from_hex(txdata['tx'])) == 1
-    GreenAddress = PassiveSignatory(h2b(txdata['prevout_signatures'][0]))
+    GreenAddress = PassiveSignatory(h2b(txdata['prevout_signatures'][0]), ga_pubkey)
     user = ActiveSignatory(wally.bip32_key_get_priv_key(private_key))
     return sign(txdata, [GreenAddress, user])
 

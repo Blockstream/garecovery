@@ -2,7 +2,7 @@ import logging
 import json
 import sys
 
-from gaservices.utils import gacommon, gaconstants, txutil, b2h
+from gaservices.utils import gacommon, gaconstants, txutil, b2h, h2b
 import wallycore as wally
 
 from . import clargs
@@ -106,7 +106,18 @@ class TwoOfTwo:
 
     def _get_signed_tx(self, txdata):
         key = gacommon.derive_user_private_key(txdata, self.wallet, branch=1)
-        return gacommon.countersign(txdata, key)
+        user_pubkey = wally.bip32_key_get_pub_key(key)
+        redeem_script = h2b(txdata['prevout_scripts'][0])
+        subaccount = txdata['prevout_subaccounts'][0]
+        pointer = txdata['prevout_pointers'][0]
+        # Only sign if the redeem script is the 2of2 multisig script of a ga key and our key
+        for ga_pubkey in self._get_ga_pubkeys(subaccount, pointer, clargs.args.network):
+            script = wally.scriptpubkey_multisig_from_bytes(ga_pubkey + user_pubkey, 2, 0)
+            if script == redeem_script:
+                return gacommon.countersign(txdata, key, ga_pubkey)
+        msg = 'The nlocktime file contains an unexpected redeem script. If you passed a hex ' \
+              'seed, try the mnemonic instead, otherwise please contact support.'
+        raise exceptions.GARecoveryError(msg)
 
     def _get_private_key_wif(self, txdata, tx):
         # Newly created nlocktime files use branch 4, but some old ones may

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
+import json
 import mock
 import pytest
 
 import garecovery.bitcoincore
+from gaservices.utils import gacommon
 from garecovery.clargs import DEFAULT_OFILE
 from .util import (datafile, get_output, get_output_ex, parse_csv, parse_summary, path_exists,
                    read_datafile)
@@ -229,3 +231,45 @@ def test_unmatching_networks():
         ], expect_error=True)
 
         assert 'Specified network and network inferred from nlocktime file do not match' in output
+
+
+def get_error_with_txdata(change_txdata):
+    """Return the error output of compressed_1.zip with its txdata changed by change_txdata"""
+    unzip = gacommon._unzip
+
+    def unzip_(data, key):
+        txdata = json.loads(unzip(data, key)[0])
+        change_txdata(txdata)
+        return [json.dumps(txdata).encode('ascii')]
+
+    with mock.patch('gaservices.utils.gacommon._unzip', side_effect=unzip_):
+        return get_output([
+            '--mnemonic-file={}'.format(datafile('mnemonic_1.txt')),
+            '2of2',
+            '--network=testnet',
+            '--nlocktime-file={}'.format(datafile('compressed_1.zip')),
+        ], expect_error=True)
+
+
+@mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
+def test_unexpected_redeem_script():
+    """Test that a tx is not signed if its redeem script isn't the 2of2 script of the wallet"""
+    def make_1of2(txdata):
+        # OP_1 instead of OP_2: the ga key alone could spend the output
+        txdata['prevout_scripts'][0] = '51' + txdata['prevout_scripts'][0][2:]
+
+    output = get_error_with_txdata(make_1of2)
+    assert 'unexpected redeem script' in output
+
+
+@mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
+def test_invalid_ga_signature():
+    """Test that a tx is not signed if the ga signature is invalid"""
+    def change_signature(txdata):
+        # Change the last byte of the DER signature before the sighash byte
+        signature = txdata['prevout_signatures'][0]
+        last_byte = '00' if signature[-4:-2] != '00' else '01'
+        txdata['prevout_signatures'][0] = signature[:-4] + last_byte + signature[-2:]
+
+    output = get_error_with_txdata(change_signature)
+    assert 'invalid GreenAddress signature' in output

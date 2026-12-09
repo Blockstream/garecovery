@@ -40,16 +40,14 @@ def test_hex_seed_prompt():
         mnemonic = ' '.join(mnemonic.split())
         user_input_.return_value = mnemonic
 
+        # The ga key of compressed_1.zip can only be derived from the mnemonic
         output = get_output([
             '2of2',
             '--nlocktime-file={}'.format(datafile('compressed_1.zip')),
-        ])
+        ], expect_error=True)
 
         user_input_.assert_called_once_with('mnemonic/hex seed: ')
-
-        tx, private_key_wif = output.split()
-        assert tx == open(datafile("signed_2of2_1")).read().strip()
-        assert private_key_wif == open(datafile("private_key_wif_1")).read().strip()
+        assert 'try the mnemonic instead' in output
 
 
 @mock.patch('garecovery.two_of_three.bitcoincore.AuthServiceProxy')
