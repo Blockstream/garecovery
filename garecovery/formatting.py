@@ -71,7 +71,7 @@ class Formatter:
     def __init__(self, txs):
         # This is a bit of a hack to handle the fact that txs may or may not have private_key
         # attributes and the output needs to handle that dynamically
-        self.has_private_keys = len(txs) and txs[0][0] is not None
+        self.has_private_keys = len(txs) and txs[0][1] is not None
 
         self.units = clargs.args.units
         self.current_blockcount = util.get_current_blockcount()

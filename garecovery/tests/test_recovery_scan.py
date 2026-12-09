@@ -5,9 +5,10 @@ import mock
 import wallycore as wally
 
 import garecovery.two_of_three
-from garecovery.clargs import DEFAULT_SUBACCOUNT_SEARCH_DEPTH
+from garecovery.clargs import DEFAULT_OFILE, DEFAULT_SUBACCOUNT_SEARCH_DEPTH
 from gaservices.utils import txutil
-from .util import AuthServiceProxy, datafile, get_output, parse_summary, raise_IOError
+from .util import (AuthServiceProxy, datafile, get_output, get_output_ex, parse_csv, parse_summary,
+                   raise_IOError)
 
 
 garecovery.bitcoin_config.open = raise_IOError
@@ -44,6 +45,11 @@ def test_recover_2of3(mock_bitcoincore):
     tx = txutil.from_hex(output)
     assert wally.tx_get_num_inputs(tx) == 1
     assert wally.tx_get_input_sequence(tx, 0) == int(32*'1', 2) - 2
+
+    # CSV
+    _, ofiles = get_output_ex(args)
+    csv = parse_csv(ofiles[DEFAULT_OFILE])
+    assert 'private key' not in csv.fieldnames
 
     # Summary
     args = ['--show-summary', ] + args
