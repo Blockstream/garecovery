@@ -102,6 +102,8 @@ def sign(txdata, signatories):
 
 
 def countersign(txdata, private_key):
+    # The signature and key below are only valid for input 0
+    assert wally.tx_get_num_inputs(txutil.from_hex(txdata['tx'])) == 1
     GreenAddress = PassiveSignatory(h2b(txdata['prevout_signatures'][0]))
     user = ActiveSignatory(wally.bip32_key_get_priv_key(private_key))
     return sign(txdata, [GreenAddress, user])
