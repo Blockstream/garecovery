@@ -79,7 +79,7 @@ def test_standard_segwit():
 def test_mnemonic_nlocktime_mismatch():
     """Use the wrong mnemonic for the nlocktime"""
     output = get_output([
-        '--mnemonic-file={}'.format(datafile('mnemonic_1.txt')), # should be mnemonic_4.txt
+        '--mnemonic-file={}'.format(datafile('mnemonic_1.txt')),  # should be mnemonic_4.txt
         '--show-summary',
         '2of2',
         '--network=testnet',
