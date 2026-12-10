@@ -124,8 +124,8 @@ def do_test_standard_summary(nlocktimes_filename, fee):
 
     # Common fields
     for format_ in summary, csv:
-        assert format_['coin value'] == '0.999969 BTC'
-        assert format_['total out'] == '0.999969 BTC'
+        assert format_['coin value'] == '0.99996900 BTC'
+        assert format_['total out'] == '0.99996900 BTC'
         assert format_['fee'] == fee
         assert format_['lock time'] == '1075'
         assert format_['tx id'] == ('acd2c5694a91eeeab07178ab9cd6c4b'
@@ -136,7 +136,7 @@ def do_test_standard_summary(nlocktimes_filename, fee):
 @mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
 def test_standard_summary():
     """Standard case - check summary"""
-    do_test_standard_summary('compressed_1.zip', '3.1e-05 BTC')
+    do_test_standard_summary('compressed_1.zip', '0.00003100 BTC')
 
 
 @mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)

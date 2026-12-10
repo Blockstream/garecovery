@@ -10,17 +10,17 @@ from . import util
 
 def btc(amount_satoshis, units='BTC'):
     """Given an amount in satoshis return a display string"""
-    divisor = {
-        'BTC': 1e8,
-        'mBTC': 1e5,
-        'uBTC': 1e2,
-        'bit': 1e2,
-        'sat': 1}[units]
-    amount = amount_satoshis/divisor
+    decimals = {
+        'BTC': 8,
+        'mBTC': 5,
+        'uBTC': 2,
+        'bit': 2,
+        'sat': 0}[units]
+    amount = amount_satoshis / 10**decimals
     spec = units
     if spec == 'bit' and amount != 1:
         spec = 'bits'
-    return '{} {}'.format(amount, spec)
+    return f'{amount:.{decimals}f} {spec}'
 
 
 def unitify(quantity, unit):

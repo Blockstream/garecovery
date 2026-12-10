@@ -43,8 +43,8 @@ def expect_feerate(fee_satoshi_byte, args=None, is_segwit=False, amount=None, to
 
         summary = parse_summary(stdout)
         assert len(summary) == 1
-        assert summary[0]['total out'] == '0.0 BTC'
-        assert summary[0]['coin value'] == '0.0 BTC'
+        assert summary[0]['total out'] == '0.00000000 BTC'
+        assert summary[0]['coin value'] == '0.00000000 BTC'
 
         csv = parse_csv(ofiles[DEFAULT_OFILE])
         csv = [row for row in csv]
