@@ -8,7 +8,7 @@ test_recoverycli_py3_buster:
     - ga
   script:
     - cd $CI_PROJECT_DIR
-    - virtualenv -p python3 venv
+    - virtualenv --no-download -p python3 venv
     - source venv/bin/activate
     - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
     - ./tools/dobuild.sh
@@ -24,7 +24,7 @@ test_recoverycli_py3_u18_04:
     - ga
   script:
     - cd $CI_PROJECT_DIR
-    - virtualenv -p python3 venv
+    - virtualenv --no-download -p python3 venv
     - source venv/bin/activate
     - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
     - ./tools/dobuild.sh
@@ -40,7 +40,7 @@ test_recoverycli_py3_u19_04:
     - ga
   script:
     - cd $CI_PROJECT_DIR
-    - virtualenv -p python3 venv
+    - virtualenv --no-download -p python3 venv
     - source venv/bin/activate
     - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
     - ./tools/dobuild.sh
