@@ -29,13 +29,15 @@ def test_custom_xprv(mock_bitcoincore):
         '--rpcpassword=abc',
         '2of3',
         '--network=testnet',
-        '--custom-xprv={}'.format(custom_xprv),
+        '--custom-xprv',
         '--key-search-depth={}'.format(key_depth),
         '--search-subaccounts={}'.format(sub_depth),
         '--destination-address={}'.format(destination_address),
     ]
 
-    signed_tx = get_output(args).strip()
+    with mock.patch('garecovery.recoverycli.getpass', return_value=custom_xprv) as getpass_:
+        signed_tx = get_output(args).strip()
+    getpass_.assert_called_once_with('custom xprv: ')
     assert len(signed_tx) > 0
 
 
@@ -50,7 +52,7 @@ def test_custom_xprv_recovery_mnemonic(mock_bitcoincore):
         '2of3',
         '--network=testnet',
         '--recovery-mnemonic-file={}'.format(datafile('mnemonic_10.txt')),
-        '--custom-xprv={}'.format(custom_xprv),
+        '--custom-xprv',
         '--key-search-depth={}'.format(key_depth),
         '--search-subaccounts={}'.format(sub_depth),
         '--destination-address={}'.format(destination_address),

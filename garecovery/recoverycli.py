@@ -71,13 +71,15 @@ def get_recovery(options, mnemonic, seed):
         raise exceptions.InvalidNetwork(
             'recovery method {} is not available for this network'.format(options.recovery_mode))
     elif options.recovery_mode == '2of3':
-        backup_wallet = None
-        if not options.custom_xprv:
+        backup_wallet, custom_xprv = None, None
+        if options.custom_xprv:
+            custom_xprv = getpass('custom xprv: ')
+        else:
             # Note: passphrase does not apply to backup key
             recovery_mnemonic = get_recovery_mnemonic(options)
             backup_wallet = wallet_from_mnemonic(recovery_mnemonic, passphrase=None)
 
-        return TwoOfThree(mnemonic, seed, backup_wallet, options.custom_xprv)
+        return TwoOfThree(mnemonic, seed, backup_wallet, custom_xprv)
     elif options.recovery_mode == '2of2':
         return TwoOfTwo(mnemonic, seed, options.nlocktime_file)
     else:

@@ -195,7 +195,9 @@ def get_args(argv, is_liquid=False):
             help="Name of file containing the user's recovery mnemonic (2 of 3)")
         two_of_three_backup_key_exclusive.add_argument(
             '--custom-xprv',
-            help='Custom xprv (extended private key) for the 2of3 account. '
+            action='store_true',
+            default=None,
+            help='Prompt for a custom xprv (extended private key) for the 2of3 account. '
                  'Only required if an xpub was specified when creating the subaccount')
 
         advanced_2of3 = parser.add_argument_group('2of3 advanced options')
