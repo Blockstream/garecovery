@@ -41,6 +41,19 @@ def test_no_transactions():
     assert 'contains no transactions' in output
 
 
+@mock.patch('garecovery.bitcoincore.AuthServiceProxy', None)
+@mock.patch('garecovery.two_of_two.TwoOfTwo._private_key_can_spend_output', lambda *args: False)
+def test_inconsistent_nlocktime_data():
+    """Test the error if no user key can spend the output of an nlocktime tx"""
+    output = get_output([
+        '--mnemonic-file={}'.format(datafile('mnemonic_1.txt')),
+        '2of2',
+        '--network=testnet',
+        '--nlocktime-file={}'.format(datafile('compressed_1.zip')),
+    ], expect_error=True)
+    assert 'inconsistent information' in output
+
+
 def test_missing_nlocktime_arg():
     """Check error message if required nlocktime filename not passed"""
     class Exit(Exception):

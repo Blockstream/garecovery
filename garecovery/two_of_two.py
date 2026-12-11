@@ -127,9 +127,8 @@ class TwoOfTwo:
             if self._private_key_can_spend_output(tx, key):
                 return gacommon.private_key_to_wif(key, clargs.args.network)
 
-        logging.error(';'.join(
-            f'pointers:{t["prevout_pointers"]},subaccounts:{t["prevout_subaccounts"]},'
-            for t in txdata))
+        logging.error(f'pointers:{txdata["prevout_pointers"]},'
+                      f'subaccounts:{txdata["prevout_subaccounts"]}')
         msg = 'The nlockime file contains inconsistent information, please contact support.'
         raise exceptions.GARecoveryError(msg)
 
