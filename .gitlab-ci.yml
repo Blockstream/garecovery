@@ -2,13 +2,16 @@ cache:
   paths:
   - deps_cache
 
-test_recoverycli_py3_buster:
-  image: greenaddress/wallycore@sha256:654e5939446bfa8f33966031e768f6600e1d627b598e738e1d8f8427370786c7
+.test_linux:
   tags:
     - ga
+  variables:
+    DEBIAN_FRONTEND: noninteractive
   script:
-    - cd $CI_PROJECT_DIR
-    - virtualenv --no-download -p python3 venv
+    # The system packages and virtualenv from the README install steps
+    - apt-get update -qq
+    - apt-get install python3-pip python3-dev build-essential python3-virtualenv -yqq
+    - virtualenv -p python3 venv
     - source venv/bin/activate
     - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
     - ./tools/dobuild.sh
@@ -18,42 +21,22 @@ test_recoverycli_py3_buster:
       - htmlcov
       - dist
 
-test_recoverycli_py3_u18_04:
-  image: greenaddress/wallycore@sha256:059eeaa5c61df5403fd28d6ea556c317d5809f7274e27901d0f09288a316bb53
-  tags:
-    - ga
-  script:
-    - cd $CI_PROJECT_DIR
-    - virtualenv --no-download -p python3 venv
-    - source venv/bin/activate
-    - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
-    - ./tools/dobuild.sh
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - htmlcov
-      - dist
+test_recoverycli_debian_13:
+  extends: .test_linux
+  image: debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 
-test_recoverycli_py3_u19_04:
-  image: greenaddress/wallycore@sha256:dd66cf18815756de37238c5fdfafc38c80076ce93d9ce644e517143894f24350
-  tags:
-    - ga
-  script:
-    - cd $CI_PROJECT_DIR
-    - virtualenv --no-download -p python3 venv
-    - source venv/bin/activate
-    - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache
-    - ./tools/dobuild.sh
-  artifacts:
-    expire_in: 1 hour
-    paths:
-      - htmlcov
-      - dist
+test_recoverycli_ubuntu_22_04:
+  extends: .test_linux
+  image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+
+test_recoverycli_ubuntu_26_04:
+  extends: .test_linux
+  image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
 pages:
     stage: deploy
     dependencies:
-      - test_recoverycli_py3_buster
+      - test_recoverycli_debian_13
     script:
       - mv htmlcov/ public/
     artifacts:
