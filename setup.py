@@ -8,8 +8,6 @@ setup(name='greenaddress-recovery',
       author_email='info@greenaddress.it',
       license='MIT',
       packages=find_packages(),
-      tests_require=['pytest', 'pytest-cov', 'mock', 'pycodestyle', ],
-      setup_requires=['pytest-runner', ],
       scripts=[
           'garecovery/bin/garecovery-cli',
           'garecovery/bin/garecovery-liquid-cli',

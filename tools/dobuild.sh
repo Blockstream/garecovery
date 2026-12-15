@@ -2,5 +2,5 @@
 set -e
 
 pycodestyle --max-line-length=100
-python3 setup.py test
+pytest
 python3 setup.py sdist

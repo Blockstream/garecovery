@@ -1,0 +1,12 @@
+pytest
+pytest-cov
+setuptools-git
+coverage==7.14.0
+iniconfig==2.3.0
+mock==5.2.0
+packaging==26.2
+pluggy==1.6.0
+pycodestyle==2.14.0
+pygments==2.20.0
+setuptools==82.0.1
+typing-extensions==4.15.0
