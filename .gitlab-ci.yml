@@ -51,7 +51,7 @@ test_osx_py3:
     - osx
   script:
     - cd $CI_PROJECT_DIR
-    - virtualenv -p python3 venv
+    - python3 -m venv venv
     - source venv/bin/activate
     - pip install --upgrade "setuptools<71" pip
     - pip install --require-hashes -r tools/requirements_dev.txt --cache-dir deps_cache

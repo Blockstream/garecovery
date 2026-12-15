@@ -1,5 +1,5 @@
 rmdir /s /q venv
-python -m virtualenv venv || echo ERRORVENV && exit /b 1
+python -m venv venv || echo ERRORVENV && exit /b 1
 venv\Scripts\pip install --require-hashes -r tools\requirements_dev.txt || echo ERRORPIP && exit /b 1
 venv\Scripts\pycodestyle --max-line-length=100  || echo ERRORPEP8 && exit /b 1
 venv\Scripts\pytest || echo ERRORTEST && exit /b 1
