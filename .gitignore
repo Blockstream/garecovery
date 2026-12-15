@@ -8,6 +8,5 @@ venv
 deps_cache
 .coverage
 htmlcov
-.tox
 *.csv
 *.swp
