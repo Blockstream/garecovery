@@ -137,7 +137,7 @@ def get_output_ex(args, expect_error=False, is_liquid=False):
         if 'test_data' in filename and mode is None:
             return open(filename)
         else:
-            if mode is 'w':
+            if mode == 'w':
                 ofile = ContextualStringIO()
                 ofiles[filename] = ofile
                 return ofile
