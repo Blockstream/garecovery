@@ -62,10 +62,9 @@ test_osx_py3:
 
 test_windows_py3:
   tags:
-    - win10
+    - windows
   script:
-    - cd %CI_PROJECT_DIR%
-    - call tools\dobuild.bat
+    - tools\dobuild.bat
   artifacts:
     expire_in: 1 hour
     paths:
