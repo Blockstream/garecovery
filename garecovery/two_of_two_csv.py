@@ -1,4 +1,5 @@
 import logging
+import math
 
 import wallycore as wally
 
@@ -138,7 +139,7 @@ class TwoOfTwoCSV(object):
         logging.info('num used utxos: {}'.format(len(used_utxos)))
 
         feerate = get_feerate()
-        satoshi_fee = round(feerate * estimated_vsize)
+        satoshi_fee = math.ceil(feerate * estimated_vsize)
 
         satoshi_send = sum(u.satoshi for u in used_utxos) - satoshi_fee
         if satoshi_send < DUST_SATOSHI:

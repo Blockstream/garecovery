@@ -51,7 +51,7 @@ def get_feerate():
     else:
         fee_btc_kb = estimate['feerate']
         fee_satoshi_kb = fee_btc_kb * gaconstants.SATOSHI_PER_BTC
-        fee_satoshi_byte = round(fee_satoshi_kb / 1000)
+        fee_satoshi_byte = fee_satoshi_kb / 1000
 
         logging.debug('feerate = {} BTC/kb'.format(fee_btc_kb))
         logging.debug('feerate = {} satoshis/kb'.format(fee_satoshi_kb))

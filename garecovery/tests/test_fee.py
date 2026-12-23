@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import decimal
+import math
 import mock
 import wallycore as wally
 
@@ -106,6 +107,30 @@ def test_fee_too_big(mock_bitcoincore):
 def test_fee_calculation_with_estimate(mock_bitcoincore):
     """Test that a 'normal' fee works"""
     _fee_estimate_test(mock_bitcoincore, 420)
+
+
+@mock.patch('garecovery.two_of_three.bitcoincore.AuthServiceProxy')
+def test_fee_below_one_satoshi_per_byte(mock_bitcoincore):
+    """Test that a feerate below 1 satoshi/vbyte is not rounded down to a zero fee"""
+    mock_bitcoincore.return_value = AuthServiceProxy('raw_2of3_tx_1')
+    estimate = {'blocks': 3, 'feerate': decimal.Decimal('0.00000400')}
+    mock_bitcoincore.return_value.estimatesmartfee.return_value = estimate
+
+    args = [
+        '--mnemonic-file={}'.format(datafile('mnemonic_2.txt')),
+        '--rpcuser=abc',
+        '--rpcpassword=abc',
+        '2of3',
+        '--network=testnet',
+        '--recovery-mnemonic-file={}'.format(datafile('mnemonic_3.txt')),
+        '--search-subaccounts={}'.format(sub_depth),
+        '--destination-address={}'.format(destination_address),
+        '--key-search-depth=150',
+    ]
+    output_tx = txutil.from_hex(get_output(args).strip())
+
+    fee = 111110000 - wally.tx_get_output_satoshi(output_tx, 0)
+    assert fee == math.ceil(decimal.Decimal('0.4') * wally.tx_get_vsize(output_tx))
 
 
 @mock.patch('garecovery.two_of_three.bitcoincore.AuthServiceProxy')

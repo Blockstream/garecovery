@@ -1,4 +1,5 @@
 import logging
+import math
 
 from gaservices.utils import gacommon, gaconstants, txutil, b2h, h2b
 
@@ -164,7 +165,7 @@ class UTXO:
         virtual_tx_size = wally.tx_get_vsize(tx)
         logging.debug("virtual transaction size = {}".format(virtual_tx_size))
         fee_satoshi_byte = util.get_feerate()
-        fee_satoshi = fee_satoshi_byte * virtual_tx_size
+        fee_satoshi = math.ceil(fee_satoshi_byte * virtual_tx_size)
         logging.debug('Calculating fee over {} (virtual) byte tx @{} satoshi per '
                       'byte = {} satoshis'.format(virtual_tx_size, fee_satoshi_byte, fee_satoshi))
         return fee_satoshi
